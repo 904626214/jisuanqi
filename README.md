@@ -1,6 +1,6 @@
 # 工资计算器
 
-🔗 **在线访问**: [https://你的用户名.github.io/wage-calculator/](https://你的用户名.github.io/wage-calculator/)
+🔗 **在线访问**: [https://904626214.github.io/wage-calculator/](https://904626214.github.io/wage-calculator/)
 
 ## 简介
 
