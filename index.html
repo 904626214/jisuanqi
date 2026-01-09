@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="简单易用的工资计算器，精准计算您的劳动报酬">
+    <meta name="keywords" content="工资计算器,时薪计算,工资计算">
+    <title>工资计算器 - Wage Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 动态背景装饰 */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -150px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(30px, -30px) rotate(120deg);
+            }
+
+            66% {
+                transform: translate(-20px, 20px) rotate(240deg);
+            }
+        }
+
+        .container {
+            background: #ffffff;
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 48px 40px;
+            box-shadow:
+                0 10px 40px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(0, 0, 0, 0.02);
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header-icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .input-group {
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .label-icon {
+            font-size: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #ffffff;
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+        }
+
+        input:hover:not(:focus) {
+            border-color: #cbd5e1;
+        }
+
+        /* 数字输入框样式 */
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .unit {
+            position: absolute;
+            right: 20px;
+            bottom: 16px;
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+            margin: 32px 0;
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 16px;
+            padding: 32px 28px;
+            color: white;
+            animation: fadeIn 0.6s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .result-label {
+            font-size: 15px;
+            font-weight: 500;
+            opacity: 0.95;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .result-item:last-child .result-value {
+            font-size: 36px;
+        }
+
+        .small-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 36px 24px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .result-value {
+                font-size: 24px;
+            }
+
+            .result-item:last-child .result-value {
+                font-size: 32px;
+            }
+        }
+
+        /* 工具提示 */
+        .tooltip {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            font-size: 12px;
+            color: #ef4444;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .input-group.error .tooltip {
+            opacity: 1;
+        }
+
+        .input-group.error input {
+            border-color: #ef4444;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+            animation: loading 1.4s infinite ease-in-out both;
+        }
+
+        @keyframes loading {
+
+            0%,
+            80%,
+            100% {
+                opacity: 0;
+            }
+
+            40% {
+                opacity: 1;
+            }
+        }
+
+        /* 清空按钮样式 */
+        .reset-button {
+            width: 100%;
+            padding: 14px 20px;
+            margin-top: 24px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #6b7280;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .reset-button:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            color: #374151;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .reset-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">💰</div>
+            <h1>工资计算器</h1>
+            <p class="subtitle">精准计算您的劳动报酬</p>
+        </div>
+
+        <div class="input-group">
+            <label for="startTime">
+                <span class="label-icon">🕐</span>
+                开始时间
+            </label>
+            <input type="time" id="startTime" required>
+        </div>
+
+        <div class="input-group">
+            <label for="endTime">
+                <span class="label-icon">🕐</span>
+                结束时间
+            </label>
+            <input type="time" id="endTime" required>
+        </div>
+
+        <div class="input-group">
+            <label for="hourlyWage">
+                <span class="label-icon">💵</span>
+                时薪
+            </label>
+            <input type="number" id="hourlyWage" min="0" step="0.01" value="40" required>
+            <span class="unit">元/小时</span>
+        </div>
+
+        <button class="reset-button" id="resetButton">
+            <span>🔄</span>
+            <span>清空重置</span>
+        </button>
+
+        <div class="divider"></div>
+
+        <div class="result-section">
+            <div class="result-item">
+                <span class="result-label">
+                    <span>⏱️</span>
+                    工作时长
+                </span>
+                <span class="result-value small-value" id="workHours">00小时:00分钟</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">
+                    <span>💎</span>
+                    应得工资
+                </span>
+                <span class="result-value" id="totalWage">¥0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化函数
+        function init() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const currentTime = `${hours}:${minutes}`;
+
+            document.getElementById('startTime').value = currentTime;
+
+            // 初始计算
+            calculate();
+        }
+
+        // 计算工资函数
+        function calculate() {
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const hourlyWage = parseFloat(document.getElementById('hourlyWage').value) || 0;
+
+            // 验证输入
+            if (!startTime || !endTime) {
+                updateResults(0, 0);
+                return;
+            }
+
+            // 解析时间
+            const [startHour, startMinute] = startTime.split(':').map(Number);
+            const [endHour, endMinute] = endTime.split(':').map(Number);
+
+            // 转换为分钟
+            let startTotalMinutes = startHour * 60 + startMinute;
+            let endTotalMinutes = endHour * 60 + endMinute;
+
+            // 处理跨午夜情况
+            if (endTotalMinutes < startTotalMinutes) {
+                endTotalMinutes += 24 * 60; // 加一天的分钟数
+            }
+
+            // 计算时长（精确到分钟）
+            const totalMinutes = endTotalMinutes - startTotalMinutes;
+            const hours = totalMinutes / 60;
+
+            // 计算工资
+            const wage = hours * hourlyWage;
+
+            // 更新显示
+            updateResults(hours, wage);
+        }
+
+        // 更新结果显示
+        function updateResults(hours, wage) {
+            const workHoursElement = document.getElementById('workHours');
+            const totalWageElement = document.getElementById('totalWage');
+
+            // 将小时数转换为小时和分钟
+            const totalMinutes = Math.round(hours * 60); // 转换为总分钟数并四舍五入
+            const displayHours = Math.floor(totalMinutes / 60); // 整数小时
+            const displayMinutes = totalMinutes % 60; // 剩余分钟
+
+            // 格式化为"XX小时:XX分钟"
+            const formattedHours = `${String(displayHours).padStart(2, '0')}小时:${String(displayMinutes).padStart(2, '0')}分钟`;
+
+            // 格式化工资（保留2位小数）
+            const formattedWage = wage.toFixed(2);
+
+            // 带动画更新
+            workHoursElement.style.opacity = '0.5';
+            totalWageElement.style.opacity = '0.5';
+
+            setTimeout(() => {
+                workHoursElement.textContent = formattedHours;
+                totalWageElement.textContent = `¥${formattedWage}`;
+                workHoursElement.style.opacity = '1';
+                totalWageElement.style.opacity = '1';
+            }, 150);
+        }
+
+        // 添加事件监听
+        document.getElementById('startTime').addEventListener('change', calculate);
+        document.getElementById('endTime').addEventListener('change', calculate);
+        document.getElementById('hourlyWage').addEventListener('input', calculate);
+
+        // 清空重置函数
+        function reset() {
+            // 重置为当前时间
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const currentTime = `${hours}:${minutes}`;
+
+            document.getElementById('startTime').value = currentTime;
+            document.getElementById('endTime').value = '';
+            document.getElementById('hourlyWage').value = '40';
+
+            // 重新计算
+            calculate();
+
+            // 添加按钮点击反馈动画
+            const resetButton = document.getElementById('resetButton');
+            resetButton.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                resetButton.style.transform = '';
+            }, 150);
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', init);
+
+        // 清空按钮事件
+        document.getElementById('resetButton').addEventListener('click', reset);
+
+        // 添加输入动画效果
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function () {
+                this.parentElement.style.transform = 'translateX(4px)';
+            });
+
+            input.addEventListener('blur', function () {
+                this.parentElement.style.transform = 'translateX(0)';
+            });
+        });
+    </script>
+</body>
+
+</html>
