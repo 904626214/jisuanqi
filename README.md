@@ -1,6 +1,6 @@
 # 工资计算器
 
-🔗 **在线访问**: [https://904626214.github.io/jisuanqi/](https://904626214.github.io/jisuuanqi/)
+🔗 **在线访问**: [https://904626214.github.io/jisuanqi/](https://904626214.github.io/jisuanqi/)
 
 ## 简介
 
